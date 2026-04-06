@@ -1,0 +1,7 @@
+fastapi
+uvicorn
+pydantic
+netra-sdk
+langchain
+langchain-openai
+python-dotenv
