@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Dict, Any
-from ..db.init_db import load_db, save_db
-from ..schema.payment import Payment
+from db.init_db import load_db, save_db
+from schema.payment import Payment
 
 def process_payment(booking_id: str, amount: float) -> Dict[str, Any]:
     db = load_db()

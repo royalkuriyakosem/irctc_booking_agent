@@ -1,6 +1,6 @@
 import json
 import os
-from ..schema.db import Database
+from schema.db import Database
 
 DB_PATH = os.path.join(os.path.dirname(__file__), "db.json")
 

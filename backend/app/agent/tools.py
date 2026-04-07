@@ -1,7 +1,7 @@
 from typing import Optional
 from langchain.tools import tool
 from netra import Netra
-from ..services.booking_service import (
+from services.booking_service import (
     validate_user as _validate_user,
     search_trains as _search_trains,
     check_seat_availability as _check_seat_availability,
@@ -10,8 +10,8 @@ from ..services.booking_service import (
     cancel_booking as _cancel_booking,
     update_booking as _update_booking,
 )
-from ..services.payment_service import process_payment as _process_payment
-from ..services.notification_service import send_notification as _send_notification
+from services.payment_service import process_payment as _process_payment
+from services.notification_service import send_notification as _send_notification
 
 
 

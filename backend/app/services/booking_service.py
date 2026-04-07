@@ -2,10 +2,10 @@ from datetime import datetime
 import random
 import string
 from typing import Dict, Any, List, Optional
-from ..db.init_db import load_db, save_db
-from ..schema.booking import Booking
-from ..schema.user import User
-from ..schema.train import Train
+from db.init_db import load_db, save_db
+from schema.booking import Booking
+from schema.user import User
+from schema.train import Train
 
 def generate_pnr() -> str:
     return ''.join(random.choices(string.digits, k=10))

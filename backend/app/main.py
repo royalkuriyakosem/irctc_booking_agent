@@ -9,10 +9,10 @@ from typing import Optional
 import uuid
 from netra import Netra
 
-from .core.config import settings
-from .core.metrics import setup_metrics, shutdown_metrics
-from .db.init_db import init_db
-from .agent.agent import get_response
+from core.config import settings
+from core.metrics import setup_metrics, shutdown_metrics
+from db.init_db import init_db
+from agent.agent import get_response
 
 class ChatRequest(BaseModel):
     prompt: str
@@ -47,10 +47,7 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
-        "http://localhost:3000",
-        "http://localhost:3001",
-        "http://127.0.0.1:3000",
-        "http://127.0.0.1:3001",
+        "*"
     ],
     allow_credentials=True,
     allow_methods=["*"],

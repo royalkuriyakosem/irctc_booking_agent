@@ -1,8 +1,8 @@
 from typing import List, TypedDict
-from .user import User
-from .train import Train
-from .booking import Booking
-from .payment import Payment
+from schema.user import User
+from schema.train import Train
+from schema.booking import Booking
+from schema.payment import Payment
 
 class AvailabilityEntry(TypedDict):
     train_id: str

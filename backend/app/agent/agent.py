@@ -11,9 +11,9 @@ from langgraph.runtime import Runtime
 from langchain.messages import AIMessage, AnyMessage
 from langgraph.types import Overwrite
 
-from .llm import llm
-from .prompt import SYSTEM_PROMPT
-from .tools import (
+from agent.llm import llm
+from agent.prompt import SYSTEM_PROMPT
+from agent.tools import (
     validate_user, 
     search_trains,
     check_seat_availability, 
@@ -112,7 +112,7 @@ def trace_conversation(thread_id: str, messages: list[AnyMessage] | None = None)
                         o_usage = UsageModel(model="gpt-4.1", units_used=output_usage, usage_type="output")
 
                         response_span.set_usage([i_usage, o_usage])
-                        response_span.set_attribute("completion", message.content)
+                        response_span.set_attribute("completion", message.text)
                         
                 if hasattr(message, "tool_calls"):
                     for tool_call in message.tool_calls:
@@ -144,9 +144,9 @@ def trace_conversation(thread_id: str, messages: list[AnyMessage] | None = None)
 if __name__ == "__main__":
     # Test script for the agent
     logging.basicConfig(level=logging.INFO)
-    from ..core.metrics import setup_metrics, shutdown_metrics
+    from core.metrics import setup_metrics, shutdown_metrics
     setup_metrics()
-    from ..db.init_db import init_db
+    from db.init_db import init_db
     init_db()
     
     try:

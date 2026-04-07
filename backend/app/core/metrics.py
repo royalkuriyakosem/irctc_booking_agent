@@ -1,6 +1,6 @@
 from netra import Netra
 from netra.instrumentation.instruments import InstrumentSet
-from .config import settings
+from core.config import settings
 
 
 def setup_metrics():
