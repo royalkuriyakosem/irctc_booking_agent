@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timedelta
 import random
 import string
 from typing import Dict, Any, List, Optional
@@ -6,6 +6,34 @@ from db.init_db import load_db, save_db
 from schema.booking import Booking
 from schema.user import User
 from schema.train import Train
+
+PAYMENT_HOLD_MINUTES = 15
+
+
+def _normalize_text(value: Any) -> str:
+    return str(value).strip().upper()
+
+
+def _is_active_payment_hold(booking: Any) -> bool:
+    """Pending bookings should reserve a seat only for a short hold window."""
+    try:
+        status = booking["status"]
+        created_at = booking["created_at"]
+    except (KeyError, TypeError):
+        return False
+
+    if _normalize_text(status) != "PENDING_PAYMENT":
+        return False
+
+    if not created_at:
+        return False
+
+    try:
+        created_time = datetime.fromisoformat(str(created_at))
+    except ValueError:
+        return False
+
+    return datetime.now() - created_time <= timedelta(minutes=PAYMENT_HOLD_MINUTES)
 
 def generate_pnr() -> str:
     return ''.join(random.choices(string.digits, k=10))
@@ -39,20 +67,23 @@ def search_trains(source: str, destination: str, date: str) -> Dict[str, Any]:
 def check_seat_availability(train_id: str, class_type: str, date: str) -> Dict[str, Any]:
     print(f"DEBUG: check_seat_availability called with train_id={train_id}, class={class_type}, date={date}")
     db = load_db()
-    train_id = str(train_id).strip()
-    class_type = class_type.strip().upper()
+    train_id = _normalize_text(train_id)
+    class_type = _normalize_text(class_type)
     date = date.strip()
     
     for av in db["availability"]:
         print(f"DEBUG: Checking av record train={av['train_id']}, date={av['date']}, class={av['class_type']}")
-        if str(av["train_id"]).strip() == train_id and av["date"].strip() == date and av["class_type"].strip().upper() == class_type:
+        if _normalize_text(av["train_id"]) == train_id and av["date"].strip() == date and _normalize_text(av["class_type"]) == class_type:
             # Check which slots are already booked
             booked_slots = [
                 b["slot"] for b in db["bookings"] 
-                if str(b["train_id"]).strip() == train_id 
+                if _normalize_text(b["train_id"]) == train_id 
                 and b["date"].strip() == date 
-                and b["class_type"].strip().upper() == class_type
-                and b["status"] not in ["cancelled", "failed"]
+                and _normalize_text(b["class_type"]) == class_type
+                and (
+                    _normalize_text(b["status"]) == "CONFIRMED"
+                    or _is_active_payment_hold(b)
+                )
             ]
             available_slots = [s for s in av["slots"] if s not in booked_slots]
             print(f"DEBUG: Matching record found. Available: {len(available_slots)}")

@@ -8,9 +8,10 @@ def setup_metrics():
         app_name=settings.PROJECT_NAME,
         environment=settings.ENVIRONMENT,
         headers=f"x-api-key={settings.NETRA_API_KEY}",
+        debug_mode=True,
         block_instruments={
             InstrumentSet.FASTAPI,
-            InstrumentSet.LANGCHAIN,
+            # InstrumentSet.LANGCHAIN,
             InstrumentSet.HTTPX,
         },
     )

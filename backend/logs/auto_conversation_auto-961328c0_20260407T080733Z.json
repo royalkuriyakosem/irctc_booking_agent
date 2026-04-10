@@ -1,0 +1,80 @@
+{
+  "thread_count": 1,
+  "turns_per_thread": 10,
+  "prompt": null,
+  "intents_covered": [
+    "book_ticket",
+    "booking_status",
+    "cancel_booking",
+    "check_availability",
+    "confirm_payment",
+    "reschedule_booking"
+  ],
+  "threads": [
+    {
+      "thread_id": "auto-961328c0-1",
+      "turns": [
+        {
+          "turn": 1,
+          "intent": "book_ticket",
+          "user_message": "Hi, I'd like to book a 2AC ticket from Delhi to Mumbai on train TR1001 for tomorrow.",
+          "agent_response": "Please provide me with your user ID so I can begin by validating your identity."
+        },
+        {
+          "turn": 2,
+          "intent": "confirm_payment",
+          "user_message": "My user ID is USR001. Please go ahead with the payment details.",
+          "agent_response": "Unfortunately, there are no seats available in the 2AC class for the Delhi Mumbai Express (Train TR1001) on the selected date.\n\nWould you like me to check for another class or a different train?"
+        },
+        {
+          "turn": 3,
+          "intent": "cancel_booking",
+          "user_message": "I think I'll need to cancel this booking request, thanks.",
+          "agent_response": "Understood. If you need any further assistance with railway bookings in the future, feel free to reach out. Have a great day!"
+        },
+        {
+          "turn": 4,
+          "intent": "reschedule_booking",
+          "user_message": "Actually, can you check for availability on the same route for the day after tomorrow instead?",
+          "agent_response": "Unfortunately, there are still no seats available in the 2AC class for the Delhi Mumbai Express (Train TR1001) on the day after tomorrow. \n\nWould you like to try another class or check another train, or is there anything else I can assist you with?"
+        },
+        {
+          "turn": 5,
+          "intent": "check_availability",
+          "user_message": "Could you check availability in the Sleeper class on the same train for the day after tomorrow?",
+          "agent_response": "Unfortunately, there is no availability in the Sleeper class for the Delhi Mumbai Express (Train TR1001) on the day after tomorrow either.\n\nPlease let me know if there's anything else I can check for you or assist with."
+        },
+        {
+          "turn": 6,
+          "intent": "booking_status",
+          "user_message": "Can you confirm my booking status for another train on this route?",
+          "agent_response": "Please provide the PNR number for the booking you would like to check, and I will retrieve the status for you."
+        },
+        {
+          "turn": 7,
+          "intent": "book_ticket",
+          "user_message": "I'd like to book a 3AC ticket on Train TR1002 for the day after tomorrow, please.",
+          "agent_response": "I could not find Train TR1002 on the Delhi to Mumbai route for the day after tomorrow. Currently, only \"Delhi Mumbai Express\" (Train TR1001) is available on this route and date.\n\nWould you like me to look for another day or class, or assist you with any other request?"
+        },
+        {
+          "turn": 8,
+          "intent": "confirm_payment",
+          "user_message": "Yes, please go ahead and confirm my payment for the available 3AC option on the earliest date possible for Train TR1001.",
+          "agent_response": "The 3AC class is not available for the Delhi Mumbai Express (Train TR1001) on April 7th. \n\nWould you like me to check for availability on the following day or any other preferences you have?"
+        },
+        {
+          "turn": 9,
+          "intent": "cancel_booking",
+          "user_message": "I need to cancel my existing booking, please.",
+          "agent_response": "Please provide the PNR number of the booking you wish to cancel so I can assist you further."
+        },
+        {
+          "turn": 10,
+          "intent": "reschedule_booking",
+          "user_message": "Can you change my reservation to April 8th in 2AC class instead?",
+          "agent_response": "To assist with modifying your reservation, please provide the PNR number of your existing booking."
+        }
+      ]
+    }
+  ]
+}

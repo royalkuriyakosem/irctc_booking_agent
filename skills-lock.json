@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "skills": {
+    "netra-best-practices": {
+      "source": "KeyvalueSoftwareSystems/netra-skills",
+      "sourceType": "github",
+      "computedHash": "632c585c649a2b3a33f4ef0cab8d95348cdaca007e163370880f7f5b0dab7776"
+    },
+    "netra-mcp-usage": {
+      "source": "KeyvalueSoftwareSystems/netra-skills",
+      "sourceType": "github",
+      "computedHash": "ae7a52a811809c8cb962deb3b495992ba9978919ff29b4ad47d7ccd0e78d2706"
+    }
+  }
+}

@@ -56,6 +56,6 @@ ERROR HANDLING
 BEHAVIOR
 ----------------------------------------
 - Be deterministic, strict, and tool-driven.
-- Keep responses conversational but concise.
+- Ensure your responses are at least 10 sentences long, providing detailed explanations of each step.
 - Ensure the user feels guided through each step.
 """

@@ -1,0 +1,80 @@
+{
+  "thread_count": 1,
+  "turns_per_thread": 10,
+  "prompt": null,
+  "intents_covered": [
+    "book_ticket",
+    "booking_status",
+    "cancel_booking",
+    "check_availability",
+    "confirm_payment",
+    "reschedule_booking"
+  ],
+  "threads": [
+    {
+      "thread_id": "auto-b12db0b8-1",
+      "turns": [
+        {
+          "turn": 1,
+          "intent": "book_ticket",
+          "user_message": "I'd like to book a 2AC ticket on TR1001 from Delhi to Mumbai for next Friday, please.",
+          "agent_response": "To proceed with your booking, please provide your user ID for verification."
+        },
+        {
+          "turn": 2,
+          "intent": "confirm_payment",
+          "user_message": "My user ID is USR001, and I'm ready to proceed with the payment.",
+          "agent_response": "Unfortunately, there are no available seats in the 2AC class for the Delhi Mumbai Express on the chosen date.\n\nWould you like to try a different date, another class, or see if any other trains have availability?"
+        },
+        {
+          "turn": 3,
+          "intent": "cancel_booking",
+          "user_message": "I\u2019ll cancel the booking attempt, thank you.",
+          "agent_response": "No worries, Rahul. If you need assistance with anything else or decide to look for different options, feel free to reach out. Have a great day!"
+        },
+        {
+          "turn": 4,
+          "intent": "reschedule_booking",
+          "user_message": "Actually, can we try booking for the following Friday instead?",
+          "agent_response": "Unfortunately, there are still no available seats in the 2AC class for the Delhi Mumbai Express on April 17th.\n\nWould you like to check a different class, another train, or explore different dates?"
+        },
+        {
+          "turn": 5,
+          "intent": "check_availability",
+          "user_message": "Can you check availability in the Sleeper class on TR1001 for the same day, please?",
+          "agent_response": "Unfortunately, there are no available seats in the Sleeper class for the Delhi Mumbai Express on April 17th either.\n\nWould you like to explore other options or need any further assistance?"
+        },
+        {
+          "turn": 6,
+          "intent": "booking_status",
+          "user_message": "Can you confirm if there are any bookings available for TR1002 in Sleeper class on that day?",
+          "agent_response": "It seems there is no train with the ID \"TR1002\" available on the Delhi to Mumbai route for April 17th. The only train available is the **Delhi Mumbai Express (TR1001)**.\n\nWould you like to try a different route, or should I assist you with anything else?"
+        },
+        {
+          "turn": 7,
+          "intent": "book_ticket",
+          "user_message": "Can you book a Sleeper class ticket for April 17th on the Delhi-Lucknow route?",
+          "agent_response": "Unfortunately, there are no available Sleeper class seats on the Shatabdi Capital (TR1002) for April 17th.\n\nWould you like to try another class, another date, or perhaps a different route? Let me know how I can assist you further."
+        },
+        {
+          "turn": 8,
+          "intent": "confirm_payment",
+          "user_message": "Yes, please go ahead and confirm the payment for that date.",
+          "agent_response": "It seems the Sleeper class is unavailable for your preferred train and date. If you would like to try a different class or have alternate preferences, please let me know. \n\nUnfortunately, I can't proceed with payment unless there's an available booking option."
+        },
+        {
+          "turn": 9,
+          "intent": "cancel_booking",
+          "user_message": "Can you cancel my previous request for Sleeper class and refund if applicable?",
+          "agent_response": "Since no booking was completed due to the unavailability of seats, there is no need for cancellation or refund at this point.\n\nIf you have any other requests or need further assistance, feel free to ask."
+        },
+        {
+          "turn": 10,
+          "intent": "reschedule_booking",
+          "user_message": "Can you check for availability on April 18th instead?",
+          "agent_response": "Unfortunately, there are no available Sleeper class seats on the Shatabdi Capital (TR1002) for April 18th.\n\nIf you'd like to try a different class, train, or date, please let me know how I can assist you further."
+        }
+      ]
+    }
+  ]
+}
