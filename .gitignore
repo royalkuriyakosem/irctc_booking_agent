@@ -164,3 +164,4 @@ next-env.d.ts
 backend/app/db/db.json
 backend/app/db/db.bak.json
 backend/app/db/init_db.py.bak
+logs

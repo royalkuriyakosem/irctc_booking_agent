@@ -13,6 +13,7 @@ def setup_metrics():
             InstrumentSet.FASTAPI,
             # InstrumentSet.LANGCHAIN,
             InstrumentSet.HTTPX,
+            # InstrumentSet.OPENAI
         },
     )
 

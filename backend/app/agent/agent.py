@@ -10,6 +10,7 @@ from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.runtime import Runtime
 from langchain.messages import AIMessage, AnyMessage
 from langgraph.types import Overwrite
+from langchain.agents.middleware import ModelRetryMiddleware
 
 from agent.llm import llm
 from agent.prompt import SYSTEM_PROMPT
@@ -42,6 +43,11 @@ _agent = create_agent(
         update_booking
     ],
     checkpointer=InMemorySaver(),
+    middleware=[
+        ModelRetryMiddleware(
+            max_delay=5,
+        )
+    ]
 )
 
 def get_response(prompt: str, thread_id: str):
@@ -84,13 +90,21 @@ def trace_conversation(thread_id: str, messages: list[AnyMessage] | None = None)
             role="System"
         )
 
-        for message in messages:
+        agent_span.set_attribute("gen_ai.system.role", "system")
+        agent_span.set_attribute("gen_ai.system.content", SYSTEM_PROMPT)
+
+        previous_human_message = None
+
+        for i, message in enumerate(messages):
             if message.type == "human":
                 Netra.add_conversation(
                     conversation_type=ConversationType.INPUT,
                     content=message.content,
                     role="User"
                 )
+                agent_span.set_attribute(f"gen_ai.prompt.{i}.role", "user")
+                agent_span.set_attribute(f"gen_ai.prompt.{i}.content", message.text)
+                previous_human_message = message
             elif message.type == "ai":
                 if message.content:
                     Netra.add_conversation(
@@ -98,6 +112,9 @@ def trace_conversation(thread_id: str, messages: list[AnyMessage] | None = None)
                         content=message.content,
                         role="Ai"
                     )
+
+                    agent_span.set_attribute(f"gen_ai.completion.{i}.content", message.text)
+                    agent_span.set_attribute(f"gen_ai.completion.{i}.role", "assistant")
                     
                     with Netra.start_span("Agent Response", as_type=SpanType.GENERATION) as response_span:
                         response_span.set_model("gpt-4.1")
@@ -113,6 +130,12 @@ def trace_conversation(thread_id: str, messages: list[AnyMessage] | None = None)
 
                         response_span.set_usage([i_usage, o_usage])
                         response_span.set_attribute("completion", message.text)
+
+                        if previous_human_message:
+                            response_span.set_attribute(f"gen_ai.prompt.{i}.role", "user")
+                            response_span.set_attribute(f"gen_ai.prompt.{i}.content", previous_human_message.text)
+                        response_span.set_attribute(f"gen_ai.completion.{i}.content", message.text)
+                        response_span.set_attribute(f"gen_ai.completion.{i}.role", "assistant")
                         
                 if hasattr(message, "tool_calls"):
                     for tool_call in message.tool_calls:
@@ -140,6 +163,13 @@ def trace_conversation(thread_id: str, messages: list[AnyMessage] | None = None)
                     content=message.content,
                     role="Tool Output"
                 )
+
+                agent_span.set_attribute(f"gen_ai.completion.{i}.role", "tool")
+                agent_span.set_attribute(f"gen_ai.completion.{i}.tool_call_id", message.tool_call_id)
+                agent_span.set_attribute(f"gen_ai.completion.{i}.name", tool_calls[message.tool_call_id]["name"])
+                agent_span.set_attribute(f"gen_ai.completion.{i}.content", str(message.content))
+
+
 
 if __name__ == "__main__":
     # Test script for the agent

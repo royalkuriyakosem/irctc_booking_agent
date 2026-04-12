@@ -12,7 +12,10 @@ from typing import Any, Optional
 
 import httpx
 from dotenv import load_dotenv
+from langchain.agents import create_agent
+from langchain.agents.middleware import ModelRetryMiddleware
 from langchain_litellm import ChatLiteLLM
+from langchain_openai import ChatOpenAI
 
 
 load_dotenv()
@@ -21,11 +24,11 @@ load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
 
 INTENT_SEQUENCE = [
-    # "book_ticket",
-    # "confirm_payment",
+    "book_ticket",
+    "confirm_payment",
     "cancel_booking",
-    # "reschedule_booking",
-    # "check_availability",
+    "reschedule_booking",
+    "check_availability",
     # "food_request",
     # "safety_complaint",
     # "lost_item_report"
@@ -42,20 +45,38 @@ class RunConfig:
     thread_prefix: str
 
 
-def _build_llm() -> ChatLiteLLM:
-    litellm_key = os.getenv("LITELLM_API_KEY")
-    if not litellm_key:
-        raise ValueError("LITELLM_API_KEY is not set. Please configure it in your .env.")
+# def _build_llm() -> ChatLiteLLM:
+#     litellm_key = os.getenv("LITELLM_API_KEY")
+#     if not litellm_key:
+#         raise ValueError("LITELLM_API_KEY is not set. Please configure it in your .env.")
 
-    return ChatLiteLLM(
-        api_key=litellm_key,
-        model=os.getenv("LITELLM_MODEL", "litellm_proxy/gpt-4.1"),
-        api_base=os.getenv("LITELLM_API_BASE", "https://llm.keyvalue.systems"),
+#     return ChatLiteLLM(
+#         api_key=litellm_key,
+#         model=os.getenv("LITELLM_MODEL", "litellm_proxy/gpt-4.1"),
+#         api_base=os.getenv("LITELLM_API_BASE", "https://llm.keyvalue.systems"),
+#         temperature=0.7,
+#     )
+
+
+def _build_llm() -> ChatOpenAI:
+    openai_key = os.getenv("OPENAI_API_KEY")
+    if not openai_key:
+        raise ValueError("OPENAI_API_KEY is not set. Please configure it in your .env.")
+
+    return ChatOpenAI(
+        model=os.getenv("OPENAI_MODEL", "gpt-4o"),
         temperature=0.7,
     )
 
-
 llm = _build_llm()
+generator_agent = create_agent(
+    model=llm,
+    middleware=[
+        ModelRetryMiddleware(
+            max_delay=5,
+        )
+    ],
+)
 
 
 def _save_conversation_log(payload: dict[str, Any], thread_prefix: str) -> str:
@@ -95,7 +116,7 @@ def _extract_json_payload(text: str) -> dict[str, Any] | None:
     return None
 
 
-def _generate_user_message(
+def _build_generation_prompt(
     intent: str,
     turn: int,
     thread_index: int,
@@ -110,19 +131,13 @@ def _generate_user_message(
             lines.append(f"Agent: {item['agent_response']}")
         history_excerpt = "\n".join(lines)
 
-    generation_prompt = f"""
+    return f"""
 You are simulating a user interacting with a booking agent.
 
 Goal:
 - Produce ONE realistic user message for turn {turn} in thread {thread_index}.
 - The message should ALWAYS be based on the intent '{intent}', even if it doesn't fit perfectly with the previous conversation history.
 - Keep it concise (1-2 lines), natural, and self-contained.
-
-Data hints for realism:
-- Known user IDs: USR001, USR002, USR003
-- Train IDs: TR1001, TR1002, TR1003
-- Common classes: 3AC, 2AC, SLEEPER
-- Example routes: Delhi-Mumbai, Delhi-Lucknow, Mumbai-Goa
 
 Additional scenario guidance:
 {optional_prompt or "No extra guidance"}
@@ -134,11 +149,48 @@ Respond as strict JSON only:
 {{"message": "<user message>"}}
 """.strip()
 
-    llm_response = llm.invoke(generation_prompt)
-    raw_content = getattr(llm_response, "content", "")
-    if isinstance(raw_content, list):
-        raw_content = "\n".join(str(item) for item in raw_content)
-    raw_content = str(raw_content).strip()
+
+def _extract_agent_text(agent_result: Any) -> str:
+    if not isinstance(agent_result, dict):
+        return ""
+
+    messages = agent_result.get("messages")
+    if not isinstance(messages, list) or not messages:
+        return ""
+
+    last_message = messages[-1]
+    content = getattr(last_message, "content", "")
+    if isinstance(content, list):
+        return "\n".join(str(item) for item in content).strip()
+    return str(content).strip()
+
+
+def _generate_user_message(
+    intent: str,
+    turn: int,
+    thread_index: int,
+    optional_prompt: Optional[str],
+    history: list[dict[str, Any]],
+) -> str:
+    generation_prompt = _build_generation_prompt(
+        intent=intent,
+        turn=turn,
+        thread_index=thread_index,
+        optional_prompt=optional_prompt,
+        history=history,
+    )
+
+    agent_result = generator_agent.invoke(
+        {
+            "messages": [
+                {
+                    "role": "user",
+                    "content": generation_prompt,
+                }
+            ]
+        }
+    )
+    raw_content = _extract_agent_text(agent_result)
 
     payload = _extract_json_payload(raw_content)
     if payload and isinstance(payload.get("message"), str) and payload["message"].strip():
@@ -159,46 +211,28 @@ async def _generate_user_message_async(
     history: list[dict[str, Any]],
 ) -> str:
     # Prefer native async invocation; fallback to a worker thread if unavailable.
-    ainvoke = getattr(llm, "ainvoke", None)
+    ainvoke = getattr(generator_agent, "ainvoke", None)
     if callable(ainvoke):
-        history_excerpt = ""
-        if history:
-            lines = []
-            for item in history[-4:]:
-                lines.append(f"User: {item['user_message']}")
-                lines.append(f"Agent: {item['agent_response']}")
-            history_excerpt = "\n".join(lines)
+        generation_prompt = _build_generation_prompt(
+            intent=intent,
+            turn=turn,
+            thread_index=thread_index,
+            optional_prompt=optional_prompt,
+            history=history,
+        )
 
-        generation_prompt = f"""
-You are simulating a user interacting with a booking agent.
-
-Goal:
-- Produce ONE realistic user message for turn {turn} in thread {thread_index}.
-- The message should ALWAYS be based on the intent '{intent}', even if it doesn't fit perfectly with the previous conversation history.
-- Keep it concise (1-2 lines), natural, and self-contained.
-
-Data hints for realism:
-- Known user IDs: USR001, USR002, USR003
-- Train IDs: TR1001, TR1002, TR1003
-- Common classes: 3AC, 2AC, SLEEPER
-- Example routes: Delhi-Mumbai, Delhi-Lucknow, Mumbai-Goa
-
-Additional scenario guidance:
-{optional_prompt or "No extra guidance"}
-
-Recent thread context:
-{history_excerpt or "No previous turns in this thread."}
-
-Respond as strict JSON only:
-{{"message": "<user message>"}}
-""".strip()
-
-        maybe_response = ainvoke(generation_prompt)
-        llm_response = await maybe_response if inspect.isawaitable(maybe_response) else maybe_response
-        raw_content = getattr(llm_response, "content", "")
-        if isinstance(raw_content, list):
-            raw_content = "\n".join(str(item) for item in raw_content)
-        raw_content = str(raw_content).strip()
+        maybe_response = ainvoke(
+            {
+                "messages": [
+                    {
+                        "role": "user",
+                        "content": generation_prompt,
+                    }
+                ]
+            }
+        )
+        agent_result = await maybe_response if inspect.isawaitable(maybe_response) else maybe_response
+        raw_content = _extract_agent_text(agent_result)
 
         payload = _extract_json_payload(raw_content)
         if payload and isinstance(payload.get("message"), str) and payload["message"].strip():
