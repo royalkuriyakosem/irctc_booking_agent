@@ -39,18 +39,22 @@ _agent = create_agent(
         process_payment,
         update_booking_status,
         send_notification,
-        # cancel_booking,
+        cancel_booking,
         update_booking
     ],
     checkpointer=InMemorySaver(),
     middleware=[
         ModelRetryMiddleware(
-            max_delay=5,
+            max_delay=10,
         )
     ]
 )
 
 def get_response(prompt: str, thread_id: str):
+    prev_messages = _agent.get_state({
+        "configurable": {"thread_id": thread_id}
+    }).values.get("messages", [])
+    prev_len = len(prev_messages)
     response = _agent.invoke({
         "messages": [
             {
@@ -64,7 +68,7 @@ def get_response(prompt: str, thread_id: str):
         }
     })
 
-    # trace_conversation(thread_id, response["messages"])
+    trace_conversation(thread_id, response["messages"][prev_len:])
     return response["messages"][-1].content
 
 def trace_conversation(thread_id: str, messages: list[AnyMessage] | None = None):

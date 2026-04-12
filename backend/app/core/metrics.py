@@ -11,9 +11,9 @@ def setup_metrics():
         debug_mode=True,
         block_instruments={
             InstrumentSet.FASTAPI,
-            # InstrumentSet.LANGCHAIN,
+            InstrumentSet.LANGCHAIN,
             InstrumentSet.HTTPX,
-            # InstrumentSet.OPENAI
+            InstrumentSet.OPENAI
         },
     )
 

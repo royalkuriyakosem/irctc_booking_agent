@@ -24,16 +24,18 @@ load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
 
 INTENT_SEQUENCE = [
-    "book_ticket",
-    "confirm_payment",
-    "cancel_booking",
-    "reschedule_booking",
-    "check_availability",
+    # "book_ticket",
+    # "confirm_payment",
+    # "cancel_booking",
+    # "reschedule_booking",
+    # "check_availability",
     # "food_request",
-    # "safety_complaint",
+    "safety_complaint",
     # "lost_item_report"
 ]
 
+with open("../backend/app/db/db.json", "r", encoding="utf-8") as f:
+    db = json.load(f)
 
 @dataclass
 class RunConfig:
@@ -136,7 +138,7 @@ You are simulating a user interacting with a booking agent.
 
 Goal:
 - Produce ONE realistic user message for turn {turn} in thread {thread_index}.
-- The message should ALWAYS be based on the intent '{intent}', even if it doesn't fit perfectly with the previous conversation history.
+- The message should be based on the intent '{intent}', but also respond the the agent's previous message and the overall conversation history. Do not mention the intent as is.
 - Keep it concise (1-2 lines), natural, and self-contained.
 
 Additional scenario guidance:
@@ -144,6 +146,9 @@ Additional scenario guidance:
 
 Recent thread context:
 {history_excerpt or "No previous turns in this thread."}
+
+Useful Data:
+{json.dumps(db, indent=2)}
 
 Respond as strict JSON only:
 {{"message": "<user message>"}}

@@ -7,7 +7,7 @@ from langchain_core.language_models import BaseChatModel
 if settings.OPENAI_API_KEY:
     llm: BaseChatModel = ChatOpenAI(
         api_key=settings.OPENAI_API_KEY, #type: ignore
-        model="gpt-4.1",  # or your preferred model
+        model="gpt-4o",  # or your preferred model
         temperature=0.7
     )
 elif settings.LITELLM_API_KEY:

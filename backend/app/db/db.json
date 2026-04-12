@@ -1,0 +1,141 @@
+{
+  "users": [
+    {
+      "user_id": "USR001",
+      "name": "Ravi Kumar",
+      "status": "active",
+      "email": "ravi.kumar@example.com"
+    },
+    {
+      "user_id": "USR002",
+      "name": "Ananya Sharma",
+      "status": "active",
+      "email": "ananya.sharma@example.com"
+    },
+    {
+      "user_id": "USR003",
+      "name": "Mohit Verma",
+      "status": "inactive",
+      "email": "mohit.verma@example.com"
+    }
+  ],
+  "trains": [
+    {
+      "train_id": "TRN101",
+      "name": "Shatabdi Express",
+      "source": "New Delhi",
+      "destination": "Lucknow",
+      "departure_time": "06:00",
+      "arrival_time": "12:30",
+      "price": 1250.0,
+      "status": "on_time"
+    },
+    {
+      "train_id": "TRN202",
+      "name": "Rajdhani Express",
+      "source": "Mumbai Central",
+      "destination": "New Delhi",
+      "departure_time": "17:10",
+      "arrival_time": "08:20",
+      "price": 2850.0,
+      "status": "on_time"
+    },
+    {
+      "train_id": "TRN303",
+      "name": "Duronto Express",
+      "source": "Kolkata",
+      "destination": "Bengaluru",
+      "departure_time": "20:30",
+      "arrival_time": "22:15",
+      "price": 3200.0,
+      "status": "delayed"
+    }
+  ],
+  "bookings": [
+    {
+      "booking_id": "BKG001",
+      "pnr_number": "PNR1000001",
+      "user_id": "USR001",
+      "train_id": "TRN101",
+      "class_type": "3AC",
+      "date": "2026-04-16",
+      "slot": "B2-23",
+      "status": "cancelled",
+      "created_at": "2026-04-10T09:30:00Z",
+      "payment_id": "PAY001"
+    },
+    {
+      "booking_id": "BKG002",
+      "pnr_number": "PNR1000002",
+      "user_id": "USR002",
+      "train_id": "TRN202",
+      "class_type": "2AC",
+      "date": "2026-04-18",
+      "slot": "A1-15",
+      "status": "cancelled",
+      "created_at": "2026-04-11T14:05:00Z",
+      "payment_id": null
+    },
+    {
+      "booking_id": "BKG003",
+      "pnr_number": "PNR1000003",
+      "user_id": "USR003",
+      "train_id": "TRN303",
+      "class_type": "Sleeper",
+      "date": "2026-04-18",
+      "slot": "S5-41",
+      "status": "cancelled",
+      "created_at": "2026-04-09T18:20:00Z",
+      "payment_id": "PAY002"
+    }
+  ],
+  "payments": [
+    {
+      "payment_id": "PAY001",
+      "booking_id": "BKG001",
+      "user_id": "USR001",
+      "amount": 1250.0,
+      "status": "success",
+      "timestamp": "2026-04-10T09:33:00Z"
+    },
+    {
+      "payment_id": "PAY002",
+      "booking_id": "BKG003",
+      "user_id": "USR003",
+      "amount": 3200.0,
+      "status": "refunded",
+      "timestamp": "2026-04-09T18:25:00Z"
+    }
+  ],
+  "availability": [
+    {
+      "train_id": "TRN101",
+      "date": "2026-04-15",
+      "class_type": "3AC",
+      "slots": [
+        "B2-24",
+        "B2-25",
+        "B2-26"
+      ]
+    },
+    {
+      "train_id": "TRN202",
+      "date": "2026-04-16",
+      "class_type": "2AC",
+      "slots": [
+        "A1-16",
+        "A1-17",
+        "A1-18"
+      ]
+    },
+    {
+      "train_id": "TRN303",
+      "date": "2026-04-18",
+      "class_type": "Sleeper",
+      "slots": [
+        "S5-42",
+        "S5-43"
+      ]
+    }
+  ]
+}
